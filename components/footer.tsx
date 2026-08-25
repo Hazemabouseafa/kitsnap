@@ -32,6 +32,7 @@ export function Footer() {
             <h4 className="text-sm font-bold text-slate-900 uppercase tracking-wider mb-3">Company</h4>
             <ul className="space-y-2 text-sm text-slate-600">
               <li><Link href="/dashboard/billing" className="hover:text-indigo-600">Subscription & Billing</Link></li>
+              <li><Link href="/admin" className="hover:text-indigo-600 font-bold text-slate-800">Admin Control Panel</Link></li>
               <li><a href="mailto:support@kitsnap.io" className="hover:text-indigo-600">Brand Support</a></li>
             </ul>
           </div>
