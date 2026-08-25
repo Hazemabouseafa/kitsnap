@@ -1,47 +1,27 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { SubscriptionInfo } from '@/lib/types';
-import { sampleSubscription } from '@/lib/sample-data';
+import React, { useState } from 'react';
+import { useAuth } from '@/lib/auth-context';
+import { PayPalButtonWrapper } from '@/components/paypal-button-wrapper';
 import { formatCurrency } from '@/lib/utils';
 import { ShieldCheck, CreditCard, Check, AlertCircle, RefreshCw, Zap, Download, Lock } from 'lucide-react';
 
 export default function BillingPage() {
-  const [subscription, setSubscription] = useState<SubscriptionInfo>(sampleSubscription);
-  const [isUpdating, setIsUpdating] = useState(false);
+  const { subscription, updateSubscriptionStatus } = useAuth();
+  const [showCheckout, setShowCheckout] = useState(false);
   const [successMsg, setSuccessMsg] = useState('');
 
-  useEffect(() => {
-    async function loadBilling() {
-      try {
-        const res = await fetch('/api/billing');
-        if (res.ok) {
-          const data = await res.json();
-          if (data.subscription) setSubscription(data.subscription);
-        }
-      } catch (err) {}
-    }
-    loadBilling();
-  }, []);
+  const handleCancel = () => {
+    updateSubscriptionStatus('inactive');
+    setSuccessMsg('Subscription paused. You can reactivate anytime.');
+    setTimeout(() => setSuccessMsg(''), 3500);
+  };
 
-  const handleToggleStatus = async () => {
-    const newStatus = subscription.status === 'active' ? 'inactive' : 'active';
-    setIsUpdating(true);
-    setSuccessMsg('');
-    try {
-      const res = await fetch('/api/billing', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status: newStatus }),
-      });
-      if (res.ok) {
-        const data = await res.json();
-        setSubscription(data.subscription);
-        setSuccessMsg(`Subscription status updated to: ${newStatus.toUpperCase()}`);
-        setTimeout(() => setSuccessMsg(''), 3000);
-      }
-    } catch (err) {}
-    finally { setIsUpdating(false); }
+  const handlePaymentSuccess = (details: any) => {
+    updateSubscriptionStatus('active', details);
+    setShowCheckout(false);
+    setSuccessMsg('PayPal Subscription Activated ($9/mo Pro)!');
+    setTimeout(() => setSuccessMsg(''), 3500);
   };
 
   return (
@@ -52,7 +32,7 @@ export default function BillingPage() {
           <span className="text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 px-2.5 py-0.5 rounded-full">$9/mo Flat</span>
         </div>
         <p className="text-xs sm:text-sm text-slate-600 mt-1">
-          Manage your recurring Pro membership, payment method, and billing invoices.
+          Manage your recurring PayPal Pro membership, payment method, and billing invoices.
         </p>
       </div>
 
@@ -76,7 +56,7 @@ export default function BillingPage() {
                 {subscription.status}
               </span>
             </div>
-            <p className="text-xs text-slate-500 mt-1">Flat recurring plan with zero free trials</p>
+            <p className="text-xs text-slate-500 mt-1">Flat recurring PayPal plan with zero free trials</p>
           </div>
 
           <div className="text-right">
@@ -85,7 +65,6 @@ export default function BillingPage() {
           </div>
         </div>
 
-        {/* Plan Highlights checklist */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-700">
           {[
             'Unlimited live-hosted media kits',
@@ -106,37 +85,54 @@ export default function BillingPage() {
         <div className="p-4 bg-slate-50 rounded-xl border border-slate-200/80 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-slate-700 shadow-sm">
-              <CreditCard className="w-5 h-5" />
+              <CreditCard className="w-5 h-5 text-indigo-600" />
             </div>
             <div>
-              <div className="text-xs font-bold text-slate-900">{subscription.brand} ending in {subscription.cardLast4}</div>
-              <div className="text-[11px] text-slate-500">Primary payment method</div>
+              <div className="text-xs font-bold text-slate-900">{subscription.brand}</div>
+              <div className="text-[11px] text-slate-500">Active payment gateway</div>
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={handleToggleStatus}
-            disabled={isUpdating}
-            className={`px-4 py-2 text-xs font-bold rounded-lg border transition-colors ${
-              subscription.status === 'active'
-                ? 'border-red-200 text-red-600 hover:bg-red-50'
-                : 'bg-emerald-600 text-white hover:bg-emerald-700'}
-            }`}
-          >
-            {isUpdating ? 'Updating...' : subscription.status === 'active' ? 'Pause / Cancel Subscription' : 'Reactivate Pro ($9/mo)'}
-          </button>
+          {subscription.status === 'active' ? (
+            <button
+              type="button"
+              onClick={handleCancel}
+              className="px-4 py-2 text-xs font-bold rounded-lg border border-red-200 text-red-600 hover:bg-red-50 transition-colors"
+            >
+              Pause / Cancel Plan
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setShowCheckout(!showCheckout)}
+              className="px-4 py-2 text-xs font-bold rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 transition-colors"
+            >
+              Reactivate Pro ($9/mo via PayPal)
+            </button>
+          )}
         </div>
+
+        {/* PayPal Checkout Area if reactivating */}
+        {showCheckout && (
+          <div className="p-5 bg-indigo-50/50 border border-indigo-200 rounded-2xl space-y-3 animate-slide-up">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-indigo-900">Reactivate KitSnap Pro via PayPal</h4>
+            <PayPalButtonWrapper
+              amount="9.00"
+              planName="KitSnap Pro Monthly ($9/mo)"
+              onSuccess={handlePaymentSuccess}
+            />
+          </div>
+        )}
       </div>
 
       {/* Invoice History */}
       <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-subtle space-y-4">
-        <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider">Recent Invoices</h3>
+        <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider">Recent PayPal Invoices</h3>
         <div className="divide-y divide-slate-100">
           {[
-            { id: 'INV-2026-08', date: 'Aug 25, 2026', amount: '$9.00', status: 'Paid' },
-            { id: 'INV-2026-07', date: 'Jul 25, 2026', amount: '$9.00', status: 'Paid' },
-            { id: 'INV-2026-06', date: 'Jun 25, 2026', amount: '$9.00', status: 'Paid' },
+            { id: 'PAYPAL-INV-2026-08', date: 'Aug 25, 2026', amount: '$9.00', status: 'Paid via PayPal' },
+            { id: 'PAYPAL-INV-2026-07', date: 'Jul 25, 2026', amount: '$9.00', status: 'Paid via PayPal' },
+            { id: 'PAYPAL-INV-2026-06', date: 'Jun 25, 2026', amount: '$9.00', status: 'Paid via PayPal' },
           ].map((inv) => (
             <div key={inv.id} className="py-3 flex items-center justify-between text-xs">
               <div>
