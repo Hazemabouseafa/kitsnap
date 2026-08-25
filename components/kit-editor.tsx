@@ -1,12 +1,17 @@
 'use client';
 
+
+
 import React, { useState } from 'react';
 import { MediaKit, RateCardPackage, BrandLogo } from '@/lib/types';
+import { sampleMediaKits } from '@/lib/sample-data';
 import { formatCurrency, generateSlug } from '@/lib/utils';
 import { Save, Plus, Trash2, CheckCircle2, Video, Globe, Sparkles, RefreshCw, Copy, Check } from 'lucide-react';
 
-export function KitEditor({ initialKit, onSaveKit }: { initialKit: MediaKit; onSaveKit: (updated: MediaKit) => void }) {
-  const [kit, setKit] = useState<MediaKit>(initialKit);
+export function KitEditor({ kit, initialKit, onUpdate, onSaveKit }: any) {
+  const fallbackKit = kit || initialKit || sampleMediaKits[0];
+  const [currentKitState, setKit] = useState<MediaKit>(fallbackKit);
+  const currentKit = currentKitState || fallbackKit;
   const [activeTab, setActiveTab] = useState<'profile' | 'social' | 'rates' | 'brands' | 'settings'>('profile');
   const [isSaving, setIsSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
@@ -85,7 +90,7 @@ export function KitEditor({ initialKit, onSaveKit }: { initialKit: MediaKit; onS
     setIsSaving(true);
     setSaveSuccess(false);
     try {
-      await fetch(`/api/kits/${kit.id}`, {
+      await fetch(`/api/kits/${currentKit.id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(kit),
@@ -103,7 +108,7 @@ export function KitEditor({ initialKit, onSaveKit }: { initialKit: MediaKit; onS
   };
 
   const copyPublicLink = () => {
-    const url = typeof window !== 'undefined' ? `${window.location.origin}/u/${kit.slug}` : `https://kitsnap.io/u/${kit.slug}`;
+    const url = typeof window !== 'undefined' ? `${window.location.origin}/u/${currentKit.slug}` : `https://kitsnap.io/u/${currentKit.slug}`;
     navigator.clipboard.writeText(url);
     setCopiedLink(true);
     setTimeout(() => setCopiedLink(false), 2500);
@@ -114,8 +119,8 @@ export function KitEditor({ initialKit, onSaveKit }: { initialKit: MediaKit; onS
       <div className="p-4 sm:p-5 border-b border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <h2 className="text-lg font-bold text-slate-900">{kit.displayName}</h2>
-            <span className="text-xs font-mono text-indigo-600 bg-indigo-50 border border-indigo-200/80 px-2 py-0.5 rounded">/u/{kit.slug}</span>
+            <h2 className="text-lg font-bold text-slate-900">{currentKit.displayName}</h2>
+            <span className="text-xs font-mono text-indigo-600 bg-indigo-50 border border-indigo-200/80 px-2 py-0.5 rounded">/u/{currentKit.slug}</span>
           </div>
           <p className="text-xs text-slate-500 mt-0.5">Manage profile info, metrics, rates, and brand logos</p>
         </div>
@@ -144,8 +149,8 @@ export function KitEditor({ initialKit, onSaveKit }: { initialKit: MediaKit; onS
         {[
           { id: 'profile', label: 'Creator Profile' },
           { id: 'social', label: 'Social Reach & Metrics' },
-          { id: 'rates', label: `Rate Card (${kit.rateCardPackages.length})` },
-          { id: 'brands', label: `Brand Collabs (${kit.brandLogos.length})` },
+          { id: 'rates', label: `Rate Card (${currentKit.rateCardPackages.length})` },
+          { id: 'brands', label: `Brand Collabs (${currentKit.brandLogos.length})` },
           { id: 'settings', label: 'Kit Settings' },
         ].map(tab => (
           <button
@@ -165,27 +170,27 @@ export function KitEditor({ initialKit, onSaveKit }: { initialKit: MediaKit; onS
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Display Name</label>
-                <input type="text" value={kit.displayName} onChange={(e) => handleFieldChange('displayName', e.target.value)} className="w-full p-2.5 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+                <input type="text" value={currentKit.displayName} onChange={(e) => handleFieldChange('displayName', e.target.value)} className="w-full p-2.5 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
               </div>
               <div>
                 <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Primary Category</label>
-                <input type="text" value={kit.primaryCategory} onChange={(e) => handleFieldChange('primaryCategory', e.target.value)} className="w-full p-2.5 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+                <input type="text" value={currentKit.primaryCategory} onChange={(e) => handleFieldChange('primaryCategory', e.target.value)} className="w-full p-2.5 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
               </div>
             </div>
             <div>
               <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Tagline</label>
-              <input type="text" value={kit.tagline} onChange={(e) => handleFieldChange('tagline', e.target.value)} className="w-full p-2.5 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+              <input type="text" value={currentKit.tagline} onChange={(e) => handleFieldChange('tagline', e.target.value)} className="w-full p-2.5 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
             </div>
             <div>
               <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Avatar URL</label>
               <div className="flex items-center gap-3">
-                <img src={kit.avatarUrl} alt={kit.displayName} className="w-12 h-12 rounded-full border border-slate-200 object-cover shadow-sm" />
-                <input type="url" value={kit.avatarUrl} onChange={(e) => handleFieldChange('avatarUrl', e.target.value)} className="w-full p-2.5 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+                <img src={currentKit.avatarUrl} alt={currentKit.displayName} className="w-12 h-12 rounded-full border border-slate-200 object-cover shadow-sm" />
+                <input type="url" value={currentKit.avatarUrl} onChange={(e) => handleFieldChange('avatarUrl', e.target.value)} className="w-full p-2.5 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
               </div>
             </div>
             <div>
               <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Bio & Audience Pitch</label>
-              <textarea rows={4} value={kit.bio} onChange={(e) => handleFieldChange('bio', e.target.value)} className="w-full p-3 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+              <textarea rows={4} value={currentKit.bio} onChange={(e) => handleFieldChange('bio', e.target.value)} className="w-full p-3 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
             </div>
           </div>
         )}
@@ -195,28 +200,28 @@ export function KitEditor({ initialKit, onSaveKit }: { initialKit: MediaKit; onS
             <div className="p-4 border border-slate-200 rounded-xl bg-slate-50/50 space-y-3">
               <div className="flex items-center gap-2 font-bold text-sm text-slate-900"><Video className="w-4 h-4" /><span>TikTok</span></div>
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-                <div><label className="text-[11px] text-slate-600 font-semibold block mb-1">Handle</label><input type="text" value={kit.socialHandles.tiktok?.handle || ''} onChange={(e) => handleSocialChange('tiktok', 'handle', e.target.value)} className="w-full p-2 text-xs border border-slate-200 rounded bg-white" /></div>
-                <div><label className="text-[11px] text-slate-600 font-semibold block mb-1">Followers</label><input type="number" value={kit.socialHandles.tiktok?.followers || 0} onChange={(e) => handleSocialChange('tiktok', 'followers', Number(e.target.value))} className="w-full p-2 text-xs border border-slate-200 rounded bg-white" /></div>
-                <div><label className="text-[11px] text-slate-600 font-semibold block mb-1">Engagement (%)</label><input type="number" step="0.1" value={kit.socialHandles.tiktok?.engagementRate || 0} onChange={(e) => handleSocialChange('tiktok', 'engagementRate', Number(e.target.value))} className="w-full p-2 text-xs border border-slate-200 rounded bg-white" /></div>
-                <div><label className="text-[11px] text-slate-600 font-semibold block mb-1">Avg Views</label><input type="number" value={kit.socialHandles.tiktok?.avgViews || 0} onChange={(e) => handleSocialChange('tiktok', 'avgViews', Number(e.target.value))} className="w-full p-2 text-xs border border-slate-200 rounded bg-white" /></div>
+                <div><label className="text-[11px] text-slate-600 font-semibold block mb-1">Handle</label><input type="text" value={currentKit.socialHandles.tiktok?.handle || ''} onChange={(e) => handleSocialChange('tiktok', 'handle', e.target.value)} className="w-full p-2 text-xs border border-slate-200 rounded bg-white" /></div>
+                <div><label className="text-[11px] text-slate-600 font-semibold block mb-1">Followers</label><input type="number" value={currentKit.socialHandles.tiktok?.followers || 0} onChange={(e) => handleSocialChange('tiktok', 'followers', Number(e.target.value))} className="w-full p-2 text-xs border border-slate-200 rounded bg-white" /></div>
+                <div><label className="text-[11px] text-slate-600 font-semibold block mb-1">Engagement (%)</label><input type="number" step="0.1" value={currentKit.socialHandles.tiktok?.engagementRate || 0} onChange={(e) => handleSocialChange('tiktok', 'engagementRate', Number(e.target.value))} className="w-full p-2 text-xs border border-slate-200 rounded bg-white" /></div>
+                <div><label className="text-[11px] text-slate-600 font-semibold block mb-1">Avg Views</label><input type="number" value={currentKit.socialHandles.tiktok?.avgViews || 0} onChange={(e) => handleSocialChange('tiktok', 'avgViews', Number(e.target.value))} className="w-full p-2 text-xs border border-slate-200 rounded bg-white" /></div>
               </div>
             </div>
             <div className="p-4 border border-slate-200 rounded-xl bg-slate-50/50 space-y-3">
               <div className="flex items-center gap-2 font-bold text-sm text-slate-900"><Instagram className="w-4 h-4 text-pink-600" /><span>Instagram</span></div>
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-                <div><label className="text-[11px] text-slate-600 font-semibold block mb-1">Handle</label><input type="text" value={kit.socialHandles.instagram?.handle || ''} onChange={(e) => handleSocialChange('instagram', 'handle', e.target.value)} className="w-full p-2 text-xs border border-slate-200 rounded bg-white" /></div>
-                <div><label className="text-[11px] text-slate-600 font-semibold block mb-1">Followers</label><input type="number" value={kit.socialHandles.instagram?.followers || 0} onChange={(e) => handleSocialChange('instagram', 'followers', Number(e.target.value))} className="w-full p-2 text-xs border border-slate-200 rounded bg-white" /></div>
-                <div><label className="text-[11px] text-slate-600 font-semibold block mb-1">Engagement (%)</label><input type="number" step="0.1" value={kit.socialHandles.instagram?.engagementRate || 0} onChange={(e) => handleSocialChange('instagram', 'engagementRate', Number(e.target.value))} className="w-full p-2 text-xs border border-slate-200 rounded bg-white" /></div>
-                <div><label className="text-[11px] text-slate-600 font-semibold block mb-1">Avg Views</label><input type="number" value={kit.socialHandles.instagram?.avgViews || 0} onChange={(e) => handleSocialChange('instagram', 'avgViews', Number(e.target.value))} className="w-full p-2 text-xs border border-slate-200 rounded bg-white" /></div>
+                <div><label className="text-[11px] text-slate-600 font-semibold block mb-1">Handle</label><input type="text" value={currentKit.socialHandles.instagram?.handle || ''} onChange={(e) => handleSocialChange('instagram', 'handle', e.target.value)} className="w-full p-2 text-xs border border-slate-200 rounded bg-white" /></div>
+                <div><label className="text-[11px] text-slate-600 font-semibold block mb-1">Followers</label><input type="number" value={currentKit.socialHandles.instagram?.followers || 0} onChange={(e) => handleSocialChange('instagram', 'followers', Number(e.target.value))} className="w-full p-2 text-xs border border-slate-200 rounded bg-white" /></div>
+                <div><label className="text-[11px] text-slate-600 font-semibold block mb-1">Engagement (%)</label><input type="number" step="0.1" value={currentKit.socialHandles.instagram?.engagementRate || 0} onChange={(e) => handleSocialChange('instagram', 'engagementRate', Number(e.target.value))} className="w-full p-2 text-xs border border-slate-200 rounded bg-white" /></div>
+                <div><label className="text-[11px] text-slate-600 font-semibold block mb-1">Avg Views</label><input type="number" value={currentKit.socialHandles.instagram?.avgViews || 0} onChange={(e) => handleSocialChange('instagram', 'avgViews', Number(e.target.value))} className="w-full p-2 text-xs border border-slate-200 rounded bg-white" /></div>
               </div>
             </div>
             <div className="p-4 border border-slate-200 rounded-xl bg-slate-50/50 space-y-3">
               <div className="flex items-center gap-2 font-bold text-sm text-slate-900"><Youtube className="w-4 h-4 text-red-600" /><span>YouTube</span></div>
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-                <div><label className="text-[11px] text-slate-600 font-semibold block mb-1">Channel Name</label><input type="text" value={kit.socialHandles.youtube?.handle || ''} onChange={(e) => handleSocialChange('youtube', 'handle', e.target.value)} className="w-full p-2 text-xs border border-slate-200 rounded bg-white" /></div>
-                <div><label className="text-[11px] text-slate-600 font-semibold block mb-1">Subscribers</label><input type="number" value={kit.socialHandles.youtube?.followers || 0} onChange={(e) => handleSocialChange('youtube', 'followers', Number(e.target.value))} className="w-full p-2 text-xs border border-slate-200 rounded bg-white" /></div>
-                <div><label className="text-[11px] text-slate-600 font-semibold block mb-1">Engagement (%)</label><input type="number" step="0.1" value={kit.socialHandles.youtube?.engagementRate || 0} onChange={(e) => handleSocialChange('youtube', 'engagementRate', Number(e.target.value))} className="w-full p-2 text-xs border border-slate-200 rounded bg-white" /></div>
-                <div><label className="text-[11px] text-slate-600 font-semibold block mb-1">Avg Views</label><input type="number" value={kit.socialHandles.youtube?.avgViews || 0} onChange={(e) => handleSocialChange('youtube', 'avgViews', Number(e.target.value))} className="w-full p-2 text-xs border border-slate-200 rounded bg-white" /></div>
+                <div><label className="text-[11px] text-slate-600 font-semibold block mb-1">Channel Name</label><input type="text" value={currentKit.socialHandles.youtube?.handle || ''} onChange={(e) => handleSocialChange('youtube', 'handle', e.target.value)} className="w-full p-2 text-xs border border-slate-200 rounded bg-white" /></div>
+                <div><label className="text-[11px] text-slate-600 font-semibold block mb-1">Subscribers</label><input type="number" value={currentKit.socialHandles.youtube?.followers || 0} onChange={(e) => handleSocialChange('youtube', 'followers', Number(e.target.value))} className="w-full p-2 text-xs border border-slate-200 rounded bg-white" /></div>
+                <div><label className="text-[11px] text-slate-600 font-semibold block mb-1">Engagement (%)</label><input type="number" step="0.1" value={currentKit.socialHandles.youtube?.engagementRate || 0} onChange={(e) => handleSocialChange('youtube', 'engagementRate', Number(e.target.value))} className="w-full p-2 text-xs border border-slate-200 rounded bg-white" /></div>
+                <div><label className="text-[11px] text-slate-600 font-semibold block mb-1">Avg Views</label><input type="number" value={currentKit.socialHandles.youtube?.avgViews || 0} onChange={(e) => handleSocialChange('youtube', 'avgViews', Number(e.target.value))} className="w-full p-2 text-xs border border-slate-200 rounded bg-white" /></div>
               </div>
             </div>
           </div>
@@ -225,7 +230,7 @@ export function KitEditor({ initialKit, onSaveKit }: { initialKit: MediaKit; onS
         {activeTab === 'rates' && (
           <div className="space-y-6 max-w-3xl">
             <div className="space-y-3">
-              {kit.rateCardPackages.map((pkg) => (
+              {currentKit.rateCardPackages.map((pkg) => (
                 <div key={pkg.id} className="p-4 border border-slate-200 rounded-xl bg-slate-50/60 flex items-center justify-between gap-4">
                   <div className="flex-1">
                     <div className="flex items-center gap-2">
@@ -263,7 +268,7 @@ export function KitEditor({ initialKit, onSaveKit }: { initialKit: MediaKit; onS
         {activeTab === 'brands' && (
           <div className="space-y-6 max-w-3xl">
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-              {kit.brandLogos.map((brand) => (
+              {currentKit.brandLogos.map((brand) => (
                 <div key={brand.id} className="p-3 border border-slate-200 rounded-xl bg-slate-50 flex items-center justify-between">
                   <div><h5 className="text-xs font-bold text-slate-900">{brand.name}</h5><span className="text-[10px] text-slate-500">{brand.category || 'Collab'}</span></div>
                   <button type="button" onClick={() => handleDeleteBrand(brand.id)} className="text-slate-400 hover:text-red-600 p-1"><Trash2 className="w-3.5 h-3.5" /></button>
@@ -287,12 +292,12 @@ export function KitEditor({ initialKit, onSaveKit }: { initialKit: MediaKit; onS
               <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Public Custom Slug</label>
               <div className="flex items-center">
                 <span className="px-3 py-2 text-xs bg-slate-100 border border-r-0 border-slate-200 rounded-l-lg text-slate-500 font-mono">kitsnap.io/u/</span>
-                <input type="text" value={kit.slug} onChange={(e) => handleFieldChange('slug', generateSlug(e.target.value))} className="w-full p-2 text-xs font-mono border border-slate-200 rounded-r-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+                <input type="text" value={currentKit.slug} onChange={(e) => handleFieldChange('slug', generateSlug(e.target.value))} className="w-full p-2 text-xs font-mono border border-slate-200 rounded-r-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
               </div>
             </div>
             <div className="pt-3 flex items-center justify-between border-t border-slate-100">
               <div><h5 className="text-xs font-bold text-slate-900">Public Visibility</h5><p className="text-[11px] text-slate-500">Allow brand reps to view this media kit</p></div>
-              <input type="checkbox" checked={kit.isPublished} onChange={(e) => handleFieldChange('isPublished', e.target.checked)} className="w-4 h-4 text-indigo-600 rounded border-slate-300 focus:ring-indigo-500" />
+              <input type="checkbox" checked={currentKit.isPublished} onChange={(e) => handleFieldChange('isPublished', e.target.checked)} className="w-4 h-4 text-indigo-600 rounded border-slate-300 focus:ring-indigo-500" />
             </div>
           </div>
         )}

@@ -1,87 +1,52 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { MediaKit } from '@/lib/types';
-import { sampleMediaKits } from '@/lib/sample-data';
+import React, { useState } from 'react';
+import { useAuth } from '@/lib/auth-context';
 import { KitEditor } from '@/components/kit-editor';
 import { LivePreviewPane } from '@/components/live-preview-pane';
-import { Sparkles, Layers, ArrowUpRight } from 'lucide-react';
+import { sampleMediaKits } from '@/lib/sample-data';
+import { MediaKit } from '@/lib/types';
+import { Check } from 'lucide-react';
 
-export default function DashboardMainPage() {
-  const [kits, setKits] = useState<MediaKit[]>(sampleMediaKits);
-  const [activeKitId, setActiveKitId] = useState<string>(sampleMediaKits[0].id);
-  const [loading, setLoading] = useState(true);
+export default function DashboardStudioPage() {
+  const { currentKit, updateKit } = useAuth();
+  const [saveSuccess, setSaveSuccess] = useState(false);
+  const kitToRender = currentKit || sampleMediaKits[0];
 
-  useEffect(() => {
-    async function loadData() {
-      try {
-        const res = await fetch('/api/kits');
-        if (res.ok) {
-          const data = await res.json();
-          if (data.kits && data.kits.length > 0) {
-            setKits(data.kits);
-            setActiveKitId(data.kits[0].id);
-          }
-        }
-      } catch (err) {
-        console.error(err);
-      } finally {
-        setLoading(false);
-      }
-    }
-    loadData();
-  }, []);
-
-  const activeKit = kits.find(k => k.id === activeKitId) || kits[0];
-
-  const handleSaveKit = (updated: MediaKit) => {
-    setKits(prev => prev.map(k => k.id === updated.id ? updated : k));
+  const handleKitUpdate = (updated: MediaKit) => {
+    updateKit(updated);
+    setSaveSuccess(true);
+    setTimeout(() => setSaveSuccess(false), 2500);
   };
 
-  if (loading || !activeKit) {
-    return (
-      <div className="h-96 flex items-center justify-center text-indigo-600 font-semibold">
-        <span>Loading Creator Studio...</span>
-      </div>
-    );
-  }
-
   return (
-    <div className="space-y-4">
-      {/* Top Kit Selector Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-3.5 rounded-xl border border-slate-200 shadow-subtle">
-        <div className="flex items-center gap-3">
-          <span className="text-xs font-bold text-slate-700 uppercase tracking-wider">Select Kit to Edit:</span>
-          <div className="flex gap-1.5 overflow-x-auto">
-            {kits.map(k => (
-              <button
-                key={k.id}
-                type="button"
-                onClick={() => setActiveKitId(k.id)}
-                className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${
-                  k.id === activeKit.id
-                    ? 'bg-indigo-600 text-white shadow-sm'
-                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}
-                }`}
-              >
-                {k.displayName} (/u/{k.slug})
-              </button>
-            ))}
+    <div className="space-y-6">
+      <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <div className="flex items-center gap-2">
+            <h1 className="text-xl font-extrabold text-slate-900">Creator Studio</h1>
+            <span className="text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 px-2.5 py-0.5 rounded-full">
+              /u/{kitToRender.slug}
+            </span>
           </div>
+          <p className="text-xs text-slate-500 mt-0.5">
+            Edit your live profile, social reach metrics, and dynamic rate cards in real-time.
+          </p>
         </div>
-
-        <div className="flex items-center gap-2 text-xs text-slate-500">
-          <span>Changes sync in real time to the live preview pane</span>
-        </div>
+        {saveSuccess && (
+          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-100 border border-emerald-300 text-emerald-800 rounded-xl text-xs font-bold animate-fade-in">
+            <Check className="w-3.5 h-3.5 stroke-[3]" />
+            <span>Saved & Published Live!</span>
+          </div>
+        )}
       </div>
 
-      {/* Split Studio: Editor on Left, Live Preview on Right */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 min-h-[750px]">
-        <div className="xl:col-span-6 h-full">
-          <KitEditor key={activeKit.id} initialKit={activeKit} onSaveKit={handleSaveKit} />
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="lg:col-span-7">
+          <KitEditor kit={kitToRender} onUpdate={handleKitUpdate} />
         </div>
-        <div className="xl:col-span-6 h-full">
-          <LivePreviewPane kit={activeKit} />
+        <div className="lg:col-span-5 sticky top-20 min-h-[700px]">
+          <LivePreviewPane kit={kitToRender} />
         </div>
       </div>
     </div>

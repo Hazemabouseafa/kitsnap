@@ -1,5 +1,7 @@
 'use client';
 
+
+
 import React, { useState } from 'react';
 import { MediaKit } from '@/lib/types';
 import { formatNumber } from '@/lib/utils';
@@ -7,7 +9,8 @@ import { CheckCircle2, Smartphone, Monitor, ExternalLink } from 'lucide-react';
 import { LiveRateCalculator } from './live-rate-calculator';
 import { BookingModal } from './booking-modal';
 
-export function LivePreviewPane({ kit }: { kit: MediaKit }) {
+export function LivePreviewPane({ kit }: { kit?: MediaKit }) {
+  
   const [deviceMode, setDeviceMode] = useState<'desktop' | 'mobile'>('desktop');
   const [isBookingOpen, setIsBookingOpen] = useState(false);
   const [bookingItems, setBookingItems] = useState<{ packageId: string; title: string; price: number; quantity: number }[]>([]);
