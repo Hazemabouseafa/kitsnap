@@ -1,0 +1,74 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id                  String       @id @default(cuid())
+  email               String       @unique
+  name                String?
+  avatar_url          String?
+  subscription_status String       @default("active") // "active" | "inactive" | "canceled"
+  stripe_customer_id  String?
+  created_at          DateTime     @default(now())
+  updated_at          DateTime     @updatedAt
+  media_kits          MediaKit[]
+}
+
+model MediaKit {
+  id                 String          @id @default(cuid())
+  user_id            String
+  user               User            @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  slug               String          @unique // e.g. "alexrivers" -> /u/alexrivers
+  display_name       String
+  tagline            String?
+  bio                String
+  avatar_url         String
+  location           String          @default("United States")
+  primary_category   String          @default("Tech & Lifestyle")
+  cover_gradient     String          @default("from-blue-600 via-indigo-600 to-violet-700")
+  verified_badge     Boolean         @default(true)
+  social_handles     Json            // JSON: { instagram, tiktok, youtube, twitter }
+  brand_logos        Json            // JSON: array of { id, name, logoUrl }
+  rate_card_packages Json            // JSON: array of itemized deliverable packages
+  stats_summary      Json            // JSON: { totalReach, avgEngagement, monthlyImpressions, avgViews }
+  is_published       Boolean         @default(true)
+  created_at         DateTime        @default(now())
+  updated_at         DateTime        @updatedAt
+  inquiries          BrandInquiry[]
+
+  @@index([slug])
+  @@index([user_id])
+}
+
+model BrandInquiry {
+  id                    String    @id @default(cuid())
+  mediakit_id           String
+  mediakit              MediaKit  @relation(fields: [mediakit_id], references: [id], onDelete: Cascade)
+  brand_name            String
+  brand_email           String
+  contact_person        String
+  project_brief         String
+  budget_range          String?
+  selected_deliverables Json      // JSON: array of package selections & quantities
+  calculated_total      Float?
+  timeline              String?
+  status                String    @default("new") // "new" | "reviewed" | "accepted" | "declined"
+  created_at            DateTime  @default(now())
+
+  @@index([mediakit_id])
+}
+
+model Subscription {
+  id                 String    @id @default(cuid())
+  user_id            String    @unique
+  plan               String    @default("pro_monthly") // "$9/month"
+  price              Float     @default(9.00)
+  status             String    @default("active")
+  current_period_end DateTime
+  created_at         DateTime  @default(now())
+}
