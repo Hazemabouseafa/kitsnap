@@ -15,7 +15,7 @@ export function Footer() {
             </p>
             <div className="flex items-center gap-2 text-xs font-semibold text-slate-700 bg-slate-100 border border-slate-200/80 px-3 py-1.5 rounded-md w-fit">
               <ShieldCheck className="w-4 h-4 text-emerald-600" />
-              <span>Flat $9/mo • Zero Free Trials • Cancel Anytime</span>
+              <span>7-Day Free Trial • Then $9/mo • Cancel Anytime</span>
             </div>
           </div>
           <div>

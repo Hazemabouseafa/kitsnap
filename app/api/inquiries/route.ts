@@ -1,35 +1,17 @@
-import { NextResponse } from 'next/server';
-import { db } from '@/lib/db';
+import { NextRequest, NextResponse } from 'next/server';
+import { createBrandInquiry } from '@/lib/supabase-db';
+import { sampleInquiries } from '@/lib/sample-data';
 
-export async function GET() {
-  try {
-    const inquiries = db.getAllInquiries();
-    return NextResponse.json({ inquiries });
-  } catch (error) {
-    return NextResponse.json({ error: 'Failed to fetch inquiries' }, { status: 500 });
-  }
+export async function GET(request: NextRequest) {
+  return NextResponse.json(sampleInquiries);
 }
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    if (!body.mediakitId || !body.brandName || !body.brandEmail || !body.projectBrief) {
-      return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
-    }
-    const inquiry = db.createInquiry(body);
-    return NextResponse.json({ inquiry }, { status: 201 });
-  } catch (error) {
-    return NextResponse.json({ error: 'Failed to submit inquiry' }, { status: 500 });
-  }
-}
-
-export async function PATCH(request: Request) {
-  try {
-    const { id, status } = await request.json();
-    const updated = db.updateInquiryStatus(id, status);
-    if (!updated) return NextResponse.json({ error: 'Inquiry not found' }, { status: 404 });
-    return NextResponse.json({ inquiry: updated });
-  } catch (error) {
-    return NextResponse.json({ error: 'Failed to update inquiry status' }, { status: 500 });
+    const created = await createBrandInquiry(body);
+    return NextResponse.json(created, { status: 201 });
+  } catch (error: any) {
+    return NextResponse.json({ error: error.message }, { status: 500 });
   }
 }
