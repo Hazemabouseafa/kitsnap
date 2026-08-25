@@ -8,24 +8,26 @@ import { SocialAuthButtons } from '@/components/social-auth-buttons';
 import { BuiltInPayPalCheckout } from '@/components/built-in-paypal-checkout';
 import { useAuth } from '@/lib/auth-context';
 import { generateSlug } from '@/lib/utils';
-import { User, Mail, Lock, ArrowRight, CheckCircle2 } from 'lucide-react';
+import { User, Mail, Lock, ArrowRight, CheckCircle2, AlertCircle } from 'lucide-react';
 
 export default function RegisterPage() {
   const router = useRouter();
   const { signup } = useAuth();
   const [step, setStep] = useState<'register' | 'payment' | 'success'>('register');
-  const [name, setName] = useState('Alex Rivers');
-  const [email, setEmail] = useState('alex.rivers@kitsnap.io');
-  const [password, setPassword] = useState('••••••••••••');
-  const [slug, setSlug] = useState('alexrivers');
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [slug, setSlug] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
 
   const handleManualRegister = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name || !email || !slug) {
-      setErrorMsg('Please fill in all required fields.');
+    if (!name.trim() || !email.trim() || !password.trim()) {
+      setErrorMsg('Please fill in all fields.');
       return;
     }
+    const finalSlug = slug.trim() || generateSlug(name);
+    setSlug(finalSlug);
     setErrorMsg('');
     setStep('payment');
   };
@@ -45,7 +47,7 @@ export default function RegisterPage() {
   };
 
   const handlePaymentApproved = async (paymentData: any) => {
-    await signup(name, email, slug);
+    await signup(name, email, slug || generateSlug(name));
     setStep('success');
     setTimeout(() => {
       router.push('/dashboard');
@@ -57,7 +59,7 @@ export default function RegisterPage() {
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
         <div className="mb-4 flex justify-center"><Logo size="lg" /></div>
         <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-          {step === 'register' ? 'Create Your KitSnap Account' : step === 'payment' ? 'Complete $9/mo Subscription' : 'Welcome to KitSnap Pro!'}
+          {step === 'register' ? 'Create Your Creator Kit' : step === 'payment' ? 'Complete Pro Subscription' : 'Welcome to KitSnap Pro!'}
         </h2>
         <p className="text-xs sm:text-sm text-slate-600 mt-1">
           Flat $9/month • Unlimited Media Kits • Zero Free Trials
@@ -80,8 +82,9 @@ export default function RegisterPage() {
             </div>
 
             {errorMsg && (
-              <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-xl">
-                {errorMsg}
+              <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-xl flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 flex-shrink-0" />
+                <span>{errorMsg}</span>
               </div>
             )}
 
@@ -93,27 +96,29 @@ export default function RegisterPage() {
                   <input
                     type="text"
                     required
+                    placeholder="e.g. Alex Rivers"
                     value={name}
                     onChange={(e) => {
                       setName(e.target.value);
-                      setSlug(generateSlug(e.target.value));
+                      if (!slug || slug === generateSlug(name)) {
+                        setSlug(generateSlug(e.target.value));
+                      }
                     }}
-                    placeholder="e.g. Alex Rivers"
                     className="w-full pl-9 pr-3 py-2.5 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Work Email Address *</label>
+                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Email Address *</label>
                 <div className="relative">
                   <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
                   <input
                     type="email"
                     required
+                    placeholder="you@example.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="alex.rivers@kitsnap.io"
                     className="w-full pl-9 pr-3 py-2.5 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none"
                   />
                 </div>
@@ -126,6 +131,7 @@ export default function RegisterPage() {
                   <input
                     type="password"
                     required
+                    placeholder="Create a secure password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     className="w-full pl-9 pr-3 py-2.5 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none"
@@ -142,6 +148,7 @@ export default function RegisterPage() {
                   <input
                     type="text"
                     required
+                    placeholder="username"
                     value={slug}
                     onChange={(e) => setSlug(generateSlug(e.target.value))}
                     className="w-full p-2.5 text-xs font-mono border border-slate-200 rounded-r-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none"
@@ -153,7 +160,7 @@ export default function RegisterPage() {
                 type="submit"
                 className="w-full inline-flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm py-3 px-4 rounded-xl shadow-md shadow-indigo-600/30 transition-all active:scale-[0.99] mt-2"
               >
-                <span>Continue to Built-In Payment ($9/mo)</span>
+                <span>Continue to Card Payment ($9/mo)</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </form>
@@ -172,7 +179,7 @@ export default function RegisterPage() {
             <BuiltInPayPalCheckout
               creatorName={name}
               creatorEmail={email}
-              creatorSlug={slug}
+              creatorSlug={slug || generateSlug(name)}
               amount="9.00"
               onSuccess={handlePaymentApproved}
             />
@@ -197,7 +204,7 @@ export default function RegisterPage() {
             <p className="text-sm text-slate-600 max-w-sm mx-auto leading-relaxed">
               Your Pro subscription is active ($9/mo) and your custom media kit <strong className="text-indigo-600 font-mono">/u/{slug}</strong> is live!
             </p>
-            <p className="text-xs text-slate-400">Redirecting to your creator studio...</p>
+            <p className="text-xs text-slate-400">Entering your creator studio...</p>
             <div className="w-6 h-6 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin mx-auto"></div>
           </div>
         )}

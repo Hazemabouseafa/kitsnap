@@ -6,17 +6,23 @@ import { useRouter } from 'next/navigation';
 import { Logo } from '@/components/logo';
 import { SocialAuthButtons } from '@/components/social-auth-buttons';
 import { useAuth } from '@/lib/auth-context';
-import { ArrowRight, Mail, Lock } from 'lucide-react';
+import { ArrowRight, Mail, Lock, AlertCircle } from 'lucide-react';
 
 export default function LoginPage() {
   const router = useRouter();
   const { login } = useAuth();
-  const [email, setEmail] = useState('alex.rivers@kitsnap.io');
-  const [password, setPassword] = useState('••••••••••••');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!email || !password) {
+      setErrorMsg('Please enter your email and password.');
+      return;
+    }
+    setErrorMsg('');
     setIsSubmitting(true);
     await login(email);
     router.push('/dashboard');
@@ -34,12 +40,6 @@ export default function LoginPage() {
     router.push('/dashboard');
   };
 
-  const quickLogin = async (quickEmail: string) => {
-    setIsSubmitting(true);
-    await login(quickEmail);
-    router.push('/dashboard');
-  };
-
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8">
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
@@ -50,6 +50,8 @@ export default function LoginPage() {
 
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
         <div className="bg-white py-8 px-6 shadow-card border border-slate-200 rounded-2xl sm:px-10 space-y-6">
+          
+          {/* 1-Click Social Sign-In */}
           <div className="space-y-3">
             <SocialAuthButtons
               onGoogleSelect={handleGoogleLogin}
@@ -63,27 +65,12 @@ export default function LoginPage() {
             </div>
           </div>
 
-          <div className="p-3 bg-slate-50 rounded-xl border border-slate-200/80 space-y-1.5">
-            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">One-Click Demo Profiles:</span>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => quickLogin('alex.rivers@kitsnap.io')}
-                className="p-2 bg-white hover:bg-indigo-50 hover:border-indigo-200 border border-slate-200 rounded-lg text-left transition-colors"
-              >
-                <div className="text-xs font-bold text-slate-900">Alex Rivers</div>
-                <div className="text-[10px] text-slate-500">Tech & Lifestyle</div>
-              </button>
-              <button
-                type="button"
-                onClick={() => quickLogin('sarah.fit@kitsnap.io')}
-                className="p-2 bg-white hover:bg-indigo-50 hover:border-indigo-200 border border-slate-200 rounded-lg text-left transition-colors"
-              >
-                <div className="text-xs font-bold text-slate-900">Sarah Jenkins</div>
-                <div className="text-[10px] text-slate-500">Fitness Coach</div>
-              </button>
+          {errorMsg && (
+            <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-xl flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 flex-shrink-0" />
+              <span>{errorMsg}</span>
             </div>
-          </div>
+          )}
 
           <form onSubmit={handleLogin} className="space-y-4">
             <div>
@@ -93,6 +80,7 @@ export default function LoginPage() {
                 <input
                   type="email"
                   required
+                  placeholder="your.email@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="w-full pl-9 pr-3 py-2.5 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none"
@@ -107,6 +95,7 @@ export default function LoginPage() {
                 <input
                   type="password"
                   required
+                  placeholder="••••••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="w-full pl-9 pr-3 py-2.5 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none"
@@ -119,7 +108,7 @@ export default function LoginPage() {
               disabled={isSubmitting}
               className="w-full inline-flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm py-3 px-4 rounded-xl shadow-md shadow-indigo-600/30 transition-all active:scale-[0.99] disabled:opacity-50"
             >
-              <span>{isSubmitting ? 'Authenticating...' : 'Sign In to Dashboard'}</span>
+              <span>{isSubmitting ? 'Signing In...' : 'Sign In to Dashboard'}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </form>
