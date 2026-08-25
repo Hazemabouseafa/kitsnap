@@ -1,4 +1,5 @@
 'use client';
+
 import React, { useState } from 'react';
 import { MediaKit, RateCardPackage, BrandLogo } from '@/lib/types';
 import { formatCurrency, generateSlug } from '@/lib/utils';

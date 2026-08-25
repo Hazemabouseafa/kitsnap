@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import React from 'react';
 import { AlertCircle, Clock, Zap, CheckCircle2, TrendingUp, DollarSign, FileX, Sparkles, Send } from 'lucide-react';

@@ -1,5 +1,6 @@
-import { Logo } from '@/components/logo';
 'use client';
+
+import { Logo } from '@/components/logo';
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';

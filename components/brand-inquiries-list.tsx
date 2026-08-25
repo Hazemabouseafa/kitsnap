@@ -1,4 +1,5 @@
 'use client';
+
 import React, { useState } from 'react';
 import { BrandInquiry } from '@/lib/types';
 import { formatCurrency, timeAgo } from '@/lib/utils';
