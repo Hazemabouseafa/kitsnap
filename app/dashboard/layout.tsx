@@ -1,3 +1,4 @@
+import { Logo } from '@/components/logo';
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -22,12 +23,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       <header className="sticky top-0 z-40 bg-white border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <div className="flex items-center gap-6">
-            <Link href="/" className="flex items-center gap-2 group">
-              <div className="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white shadow-sm">
-                <Zap className="w-4 h-4 fill-white" />
-              </div>
-              <span className="text-lg font-bold text-slate-900">Kit<span className="text-indigo-600">Snap</span></span>
-            </Link>
+            <Logo size="sm" />
 
             {/* Active Kit Switcher Pill */}
             <div className="hidden md:flex items-center gap-2 bg-slate-100 border border-slate-200/80 px-3 py-1.5 rounded-lg text-xs">

@@ -1,0 +1,16 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60" fill="none">
+  <defs>
+    <linearGradient id="iconGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4f46e5" />
+      <stop offset="100%" stop-color="#2563eb" />
+    </linearGradient>
+    <filter id="iconGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#4f46e5" flood-opacity="0.3" />
+    </filter>
+  </defs>
+  <g filter="url(#iconGlow)">
+    <rect x="4" y="4" width="52" height="52" rx="14" fill="url(#iconGrad)" />
+    <circle cx="30" cy="30" r="18" stroke="rgba(255,255,255,0.25)" stroke-width="2.5" stroke-dasharray="10 5" />
+    <path d="M33 14L21 31H31L28 46L41 29H31L33 14Z" fill="#ffffff" />
+  </g>
+</svg>
