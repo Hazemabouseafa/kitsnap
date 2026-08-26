@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "hatchable": {
+      "serverUrl": "https://hatchable.com/mcp",
+      "auth": {
+        "type": "oauth"
+      }
+    }
+  }
+}
